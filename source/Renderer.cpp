@@ -1,9 +1,15 @@
 #include "Renderer.hpp"
 
-#include <SDL3/SDL.h>
-
 #include "TribunalException.hpp"
 #include "Window.hpp"
+#include "Board.hpp"
+
+#include "Math/MathConstants.hpp"
+
+#include "Camera.hpp"
+
+#include <cmath>
+#include <array>
 
 Renderer::Renderer(const Window& window)
 {
@@ -35,4 +41,102 @@ void Renderer::Clear(Color color)
 void Renderer::Present()
 {
     SDL_RenderPresent(renderer);
+}
+
+Color GetTileColor(TileType type)
+{
+    switch(type)
+    {
+        case TileType::Sea: return Colors::Sea;
+        case TileType::Land:return Colors::Land;
+
+        case TileType::Hills: return Colors::Hills;
+        case TileType::Forests: return Colors::Forests;
+        case TileType::Pastures: return Colors::Pastures;
+        case TileType::Fields: return Colors::Fields;
+        case TileType::Mountains: return Colors::Mountains;
+
+        // Special tiles
+        case TileType::Desert: return Colors::Desert;
+    }
+
+    return Colors::Fallback; // No color found welp magenta it is
+}
+
+// Radius = 1.0f hexagon, we start from the top vertex CCW
+inline constexpr std::array<SDL_FPoint, 6> unitHexCorners = {{
+    {  0.0f,     -1.0f },
+    { -SQRT3_2,  -0.5f },
+    { -SQRT3_2,   0.5f },
+    {  0.0f,      1.0f },
+    {  SQRT3_2,   0.5f },
+    {  SQRT3_2,  -0.5f }
+}};
+
+void Renderer::BuildBoardMesh(const Board &board, float originX, float originY)
+{
+    worldBoardVertices.clear();
+    boardIndices.clear();
+
+    for (int row = 0; row < boardHeight; ++row)
+    {
+        for (int col = 0; col < boardWidth; ++col)
+        {
+            int q = col - (row >> 1);
+            int r = row;
+
+            const Tile* tile = board.GetTile(q, r);
+            if (!tile) continue;
+
+            // Matlab magic :o
+            SDL_FPoint center = 
+            {
+                originX + hexTileRadius * (SQRT3 * q + r * SQRT3_2),
+                originY + hexTileRadius * 1.5f * r
+            };
+
+            Color color = GetTileColor(tile->type);
+            SDL_FColor sdlColor = {color.r/255.0f, color.g/255.0f, color.b/255.0f, color.a/255.0f};
+
+            int baseVertexIndex = static_cast<int>(worldBoardVertices.size());
+
+            // We construct the vertices relative to the center with the offsets from the precalculated unitHexagon
+            for (int i = 0; i < 6; ++i)
+            {
+                SDL_FPoint pos =
+                {
+                    center.x + hexTileRadius * unitHexCorners[i].x,
+                    center.y + hexTileRadius * unitHexCorners[i].y
+                };
+                worldBoardVertices.push_back({ pos, sdlColor, { 0.0f, 0.0f } });
+            }
+
+            // We construct a hexagon out of 4 triangles
+            static constexpr std::array<int, 3 * 4> hexIndices = {
+                0, 1, 5,
+                5, 1, 4,
+                4, 1, 2,
+                2, 3, 4
+            };
+            for(int i = 0; i < hexIndices.size(); ++i)
+            {
+                boardIndices.push_back(baseVertexIndex + hexIndices[i]);
+            }
+        }
+    }
+}
+
+void Renderer::DrawBoard(const Camera& camera, float windowWidth, float windowHeight)
+{
+    if(worldBoardVertices.empty()) return;
+
+    screenBoardVertices = worldBoardVertices;
+    for(int i = 0; i < screenBoardVertices.size(); ++i)
+    {
+        SDL_FPoint& pos = screenBoardVertices[i].position;
+        pos.x = (pos.x - camera.GetPosX()) * camera.GetZoom() + windowWidth * 0.5f;
+        pos.y = (pos.y - camera.GetPosY()) * camera.GetZoom() + windowHeight * 0.5f;
+    }
+
+    SDL_RenderGeometry(renderer, nullptr, screenBoardVertices.data(), screenBoardVertices.size(), boardIndices.data(), boardIndices.size());
 }

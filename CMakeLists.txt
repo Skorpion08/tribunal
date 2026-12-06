@@ -21,6 +21,7 @@ add_executable(tribunal
     source/SDLContext.cpp
     source/Window.cpp
     source/Renderer.cpp
+    source/Board.cpp
 )
 
 # Link to the actual SDL3 library.

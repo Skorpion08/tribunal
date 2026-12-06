@@ -5,6 +5,10 @@
 #include "Window.hpp"
 #include "Renderer.hpp"
 
+#include "Camera.hpp"
+
+#include "Board.hpp"
+
 class Tribunal
 {
 public:
@@ -22,6 +26,11 @@ private:
     SDLContext sdlContext;
     Window window;
     Renderer renderer;
+
+    Camera camera;
+
+    // Gameplay components
+    Board board;
 
     bool isRunning = false;
 };
