@@ -3,10 +3,11 @@
 #include <SDL3/SDL.h>
 
 #include "TribunalException.hpp"
+#include "Math/Vec2.hpp"
 
 Window::Window(const std::string& title, int width, int height)
 {
-    window = SDL_CreateWindow(title.c_str(), width, height, 0);
+    window = SDL_CreateWindow(title.c_str(), width, height, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if(!window)
     {
         throw TribunalException(SDL_LOG_CATEGORY_APPLICATION, std::string("Failed to create SDL window: ") + SDL_GetError());
@@ -42,4 +43,17 @@ int Window::GetHeight() const
     int h=0;
     SDL_GetWindowSize(window, nullptr, &h);
     return h;
+}
+
+Math::Vec2 Window::GetPixelSize() const
+{
+    int w = 0;
+    int h = 0;
+    SDL_GetWindowSizeInPixels(window, &w, &h);
+    return { static_cast<float>(w), static_cast<float>(h) };
+}
+
+float Window::GetWindowDisplayScale() const
+{
+    return SDL_GetWindowDisplayScale(window);
 }

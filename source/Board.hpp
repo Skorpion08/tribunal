@@ -4,6 +4,7 @@
 enum class TileType : int
 {
     // General tile types, land must be replaced by a valid resource or special tile
+    Ocean = -1,
     Sea = 0,
     Land = 1,
 
@@ -18,8 +19,8 @@ enum class TileType : int
     Desert
 };
 
-// Hexagonal tile
-constexpr float hexTileRadius = 50.0f;
+// Hexagonal tile radius, it's our world unit so it's 1
+constexpr float hexTileRadius = 1.0f;
 
 // We use axial coordinates to represent a pointy top hex grid
 // q axis: points straight right (East) R*[sqrt(3), 0]
@@ -48,14 +49,14 @@ class Path
 
 };
 
-constexpr int boardWidth = 5;
-constexpr int boardHeight = 5;
+constexpr int boardWidth = 9;
+constexpr int boardHeight = 9;
 
 // Uses axial coordinates
 class Board
 {
 public:
-    Board(float _originX, float _originY);
+    Board();
 
     const Tile* GetTile(int q, int r) const;
 

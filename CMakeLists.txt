@@ -22,6 +22,7 @@ add_executable(tribunal
     source/Window.cpp
     source/Renderer.cpp
     source/Board.cpp
+    source/Camera.cpp
 )
 
 # Link to the actual SDL3 library.

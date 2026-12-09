@@ -1,13 +1,21 @@
 #include "Board.hpp"
 
-Board::Board(float _originX, float _originY) : originX(_originX), originY(_originY)
+#include "Math/MathConstants.hpp"
+
+Board::Board() : 
+    originX(-(boardWidth-1) * hexTileRadius * Math::SQRT3_2), 
+    originY(-(boardHeight-1) * hexTileRadius * 0.75f)
 {
     int layout[boardHeight][boardWidth]{
-        {0, 2, 3, 2, 0},
-        {5, 2, 4, 5, 0},
-        {3, 6, 7, 3, 5},
-        {5, 4, 2, 4, 0},
-        {0, 6, 2, 3, 0}
+        {-1,0, 0, 0, 0, 0, 0, 0, -1},
+        {0, 0, 0, 0, 0, 0, 0, 0, -1},
+        {0, 0, 0, 2, 3, 2, 0, 0, 0},
+        {0, 0, 5, 2, 4, 5, 0, 0, -1},
+        {0, 0, 3, 6, 7, 3, 5, 0, 0},
+        {0, 0, 5, 4, 2, 4, 0, 0, -1},
+        {0, 0, 0, 6, 2, 3, 0, 0, 0},
+        {0, 0, 0, 0, 0, 0, 0, 0, -1},
+        {-1, 0, 0, 0, 0, 0, 0, 0, -1}
         };
 
     for(int row = 0; row < boardHeight; ++row)

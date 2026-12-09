@@ -4,6 +4,7 @@
 #include <string>
 
 struct SDL_Window;
+namespace Math { struct Vec2; }
 
 class Window
 {
@@ -19,8 +20,14 @@ public:
 
     std::string GetTitle() const;
 
+    // Os window size not accounting for high dpi
     int GetWidth() const;
     int GetHeight() const;
+
+    // Drawable client area in physical pixels
+    // Different from normal window size check sdl docs for info if you forget
+    Math::Vec2 GetPixelSize() const;
+    float GetWindowDisplayScale() const;
 
     SDL_Window* GetNative() const { return window; }
 private:

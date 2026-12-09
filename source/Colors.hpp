@@ -20,6 +20,9 @@ namespace Colors
     inline constexpr Color Black = {0, 0, 0, 255};
     inline constexpr Color Fallback = {255, 0, 255, 255}; // Magenta
 
+    inline constexpr Color Ocean = {34, 112, 234, 255};
+    inline constexpr Color Border = {44, 33, 11, 255};
+
     inline constexpr Color Sea = {55, 174, 255, 255};
     inline constexpr Color Land = {125, 85, 59, 255};
 

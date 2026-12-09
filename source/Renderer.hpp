@@ -10,6 +10,7 @@
 class Window;
 struct SDL_Renderer;
 class Camera;
+namespace Math {struct Vec2;}
 
 class Board;
 
